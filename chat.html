@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chat and translate - Skill Trade</title><link rel="stylesheet" href="style.css"></head>
+<body><main><h1>Chat and translate</h1>
+<select id="who" class="wide"></select>Translate from <select id="from"></select> to <select id="to"></select><div id="list"></div><form><textarea id="text" placeholder="Write a message"></textarea><button>Send</button><p id="msg"></p></form>
+<script src="app.js"></script><script>
+const L={en:'English',ar:'Arabic',fr:'French',de:'German',es:'Spanish',it:'Italian',tr:'Turkish',ru:'Russian','zh-CN':'Chinese',ja:'Japanese'};
+$('#from').innerHTML=$('#to').innerHTML=Object.entries(L).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');$('#to').value='ar';
+$('#who').innerHTML=PEOPLE.filter(p=>!db.blocked.includes(p.name)).map(p=>`<option>${p.name}</option>`).join('');
+if(param('name')&&!db.blocked.includes(param('name')))$('#who').value=param('name');
+const thread=()=>db.messages[$('#who').value]||(db.messages[$('#who').value]=[{text:'Hi! What would you like to learn?'}]);
+function show(){$('#list').innerHTML=thread().map((m,i)=>`<div class="card bubble ${m.me?'me':''}">${esc(m.text)}<br><button class="alt" onclick="translateMsg(${i},this)">Translate</button><p></p></div>`).join('')}
+function chunks(text){const out=[''],size=s=>new TextEncoder().encode(s).length;for(const c of text){if(size(out[out.length-1]+c)>450)out.push('');out[out.length-1]+=c}return out}
+async function translateMsg(i,b){const box=b.nextElementSibling,from=$('#from').value,to=$('#to').value;
+if(from===to)return box.textContent='Choose two different languages.';box.textContent='Translating...';
+try{let result='';for(const q of chunks(thread()[i].text)){const res=await fetch('https://api.mymemory.translated.net/get?'+new URLSearchParams({q,langpair:from+'|'+to}));const data=await res.json();
+if(Number(data.responseStatus)!==200)throw new Error(data.responseDetails);result+=data.responseData.translatedText}box.textContent=result}
+catch(e){box.textContent='Translation failed (connection or daily limit). Try again later.'}}
+$('#who').onchange=show;
+$('form').onsubmit=e=>{e.preventDefault();const text=$('#text').value.trim();if(!$('#who').value)return say('No one to message.');if(!text)return say('Write a message first.');if(text.length>500)return say('Messages are limited to 500 characters.');thread().push({me:true,text});save();$('#text').value='';say('');show()};
+show();
+</script>
+
+</main></body></html>
