@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My listings - Skill Trade</title><link rel="stylesheet" href="style.css"></head>
+<body><main><h1>My listings</h1>
+<form class="card">Type<select id="type"><option value="offer">I offer</option><option value="need">I want to learn</option></select>Title<input id="title">Category<select id="cat"><option value="">Choose</option><option>Design</option><option>Coding</option><option>Languages</option></select>Description<textarea id="desc"></textarea><small id="count">0/300</small>Availability<select id="avail"><option>Weekends</option><option>Evenings</option><option>Weekdays</option></select><button>Save listing</button><p id="msg"></p></form><div id="list"></div>
+<script src="app.js"></script><script>
+let editing=null;const F=['type','title','cat','desc','avail'];
+if(param('type'))$('#type').value=param('type');
+$('#desc').oninput=()=>$('#count').textContent=$('#desc').value.length+'/300';
+function show(){$('#list').innerHTML=db.listings.map(l=>`<div class="card" data-cat="${esc(l.cat)}"><b>${l.type==='offer'?'Offer':'Need'}: ${esc(l.title)}</b> (${l.cat}, ${l.avail})<br>${esc(l.desc)}<br><button onclick="edit(${l.id})">Edit</button><button class="alt" onclick="del(${l.id})">Delete</button></div>`).join('')}
+function edit(id){editing=id;const l=db.listings.find(x=>x.id===id);F.forEach(f=>$('#'+f).value=l[f]);$('#desc').oninput();scrollTo(0,0)}
+function del(id){const l=db.listings.find(x=>x.id===id);if(db.sessions.some(s=>s.status==='Confirmed'&&s.role==='teach'&&s.skill===l.title))return say('Cannot delete: this listing has a confirmed upcoming session.');db.listings=db.listings.filter(x=>x!==l);save();show();say('Listing deleted.',1)}
+$('form').onsubmit=e=>{e.preventDefault();const l={id:editing||Date.now()};F.forEach(f=>l[f]=$('#'+f).value.trim());
+if(!l.title||!l.cat)return say('Title and category are required.');if(l.desc.length>300)return say('Description limit is 300 characters.');
+db.listings=db.listings.filter(x=>x.id!==l.id).concat(l);save();editing=null;e.target.reset();$('#desc').oninput();show();say('Listing saved.',1)};
+show();
+</script>
+
+</main></body></html>
