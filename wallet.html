@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Time-credit wallet - Skill Trade</title><link rel="stylesheet" href="style.css"></head>
+<body><main><h1>Time-credit wallet</h1>
+<div class="card coin"><p class="big" id="bal"></p>credits available</div><select id="f" class="wide"><option value="">All history</option><option value="earned">Earned</option><option value="spent">Spent</option></select><div id="list"></div>
+<script src="app.js"></script><script>
+$('#bal').textContent=db.balance;
+($('#f').onchange=()=>$('#list').innerHTML=db.history.filter(h=>!$('#f').value||h.type===$('#f').value).reverse().map(h=>`<div class="card row ${h.type}"><span><b>${h.partner}</b><br><small>${h.date}</small></span><span class="amt">${h.type==='earned'?'+':'−'}${h.hours} h <small>${h.type}</small></span></div>`).join('')||'<p>Nothing yet.</p>')();
+</script>
+
+</main></body></html>
