@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Browse skills - Skill Trade</title><link rel="stylesheet" href="style.css"></head>
+<body><main><h1>Browse skills</h1>
+<input id="q" class="wide" placeholder="Search a skill or person"><select id="cat" class="wide"><option>All</option><option>Design</option><option>Coding</option><option>Languages</option></select><div id="list" class="grid"></div>
+<script src="app.js"></script><script>
+function show(){const q=$('#q').value.toLowerCase(),c=$('#cat').value,ok=(text,cat)=>text.toLowerCase().includes(q)&&(c==='All'||c===cat);
+const mine=db.listings.filter(l=>l.type==='offer'&&ok(l.title+' you',l.cat)).map(l=>`<div class="card" data-cat="${esc(l.cat)}"><h3>You: ${esc(l.title)}</h3><p>${esc(l.desc)}<br>${rating('You')}, ${esc(l.avail)}</p></div>`);
+const others=PEOPLE.filter(p=>!db.blocked.includes(p.name)&&ok(p.teaches+' '+p.name,p.cat)).map(card);
+$('#list').innerHTML=mine.concat(others).join('')||'<div class="card">No matches found<br><a class="btn" href="listings.html?type=need">Post a request</a></div>'}
+$('#q').oninput=$('#cat').onchange=show;show();
+</script>
+
+</main></body></html>

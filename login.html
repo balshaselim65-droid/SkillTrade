@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign up or log in - Skill Trade</title><link rel="stylesheet" href="style.css"></head>
+<body><main><h1>Sign up or log in</h1>
+<button id="s">Sign up</button><button id="l" class="alt">Log in</button>
+<form class="card" novalidate><div id="nameBox">Full name<input id="name"></div>University email<input id="email" type="email">Password<input id="pw" type="password"><button>Continue</button><p id="msg"></p></form>
+<script src="app.js"></script><script>
+let signup=true;
+const mode=v=>{signup=v;$('#nameBox').hidden=!v;$('#s').className=v?'':'alt';$('#l').className=v?'alt':'';say('')};
+$('#s').onclick=()=>mode(true);$('#l').onclick=()=>mode(false);
+$('form').onsubmit=e=>{e.preventDefault();const name=$('#name').value.trim(),email=$('#email').value.trim();
+if((signup&&!name)||!/^\S+@\S+\.\S+$/.test(email)||$('#pw').value.length<8)return say('Enter your name, a valid email and a password of 8+ characters.');
+if(signup){db.account={name,email};save()}else if(!db.account||db.account.email!==email)return say('No account with that email. Sign up first.');
+location.href='index.html'};
+</script>
+
+</main></body></html>

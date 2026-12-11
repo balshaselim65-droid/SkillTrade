@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Home - Skill Trade</title><link rel="stylesheet" href="style.css"></head>
+<body><main>
+<section class="hero"><div><h1>Trade what you know for what you want to learn.</h1>
+<p class="lead">Teach an hour, earn a credit, and spend it learning from another student.</p>
+<p id="hi"></p><br><a class="btn" href="listings.html">Post a skill</a><a class="btn alt" href="browse.html">Browse skills</a></div>
+<div class="swap" aria-hidden="true"><span class="token a">You teach Photoshop</span>
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 4L3 8M7 4l4 4M17 20V4M17 20l-4-4M17 20l4-4"/></svg>
+<span class="token b">You learn Python</span></div></section>
+<h2>Suggested mutual matches</h2><div id="list" class="grid"></div>
+<script src="app.js"></script><script>
+$('#hi').textContent=`Hi ${db.account?db.account.name:'student'}, you have ${db.balance} credits.`;
+const has=(type,word)=>db.listings.some(l=>l.type===type&&l.title.toLowerCase().includes(word.toLowerCase()));
+const matches=PEOPLE.filter(p=>!db.blocked.includes(p.name)&&has('offer',p.wants)&&has('need',p.teaches));
+const ready=['offer','need'].every(t=>db.listings.some(l=>l.type===t));
+$('#list').innerHTML=!ready?'<p>Add one offer and one need to see matches.</p>':matches.map(card).join('')||'<p>No mutual matches yet.</p>';
+</script>
+
+</main></body></html>
