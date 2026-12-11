@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Member profile - Skill Trade</title><link rel="stylesheet" href="style.css"></head>
+<body><main><h1>Member profile</h1>
+<div id="list" class="grid"></div><div id="p"></div><p id="msg"></p>
+<script src="app.js"></script><script>
+$('#list').innerHTML=PEOPLE.filter(p=>!db.blocked.includes(p.name)).map(card).join('');
+const p=person(),n=p.name;
+function show(){const r=[...(db.reviews[n]||[])].sort((a,b)=>b.date.localeCompare(a.date)),b=db.blocked.includes(n);
+$('#p').innerHTML=`<h2>${n}</h2><p>Teaches ${p.teaches}. ${rating(n)}</p>${r.map(x=>`<div class="card"><b>${esc(x.by)}</b> ${'★'.repeat(x.stars)}<br>${esc(x.text)}</div>`).join('')}
+${b?'<p>You blocked this member.</p>':`<a class="btn" href="${link('request',n)}">Request session</a><a class="btn" href="${link('chat',n)}">Message</a>`}
+<button class="alt" id="block">${b?'Unblock':'Block'}</button><div class="card">Report reason<select id="why" class="wide"><option value="">Choose</option><option>Spam</option><option>Abuse</option><option>Did not attend</option></select><button class="alt" id="rep">Report</button></div>`;
+$('#block').onclick=()=>{db.blocked=b?db.blocked.filter(x=>x!==n):db.blocked.concat(n);save();location.reload()};
+$('#rep').onclick=()=>$('#why').value?say('Report received.',1):say('Choose a reason first.')}
+if(param('name'))show();
+</script>
+
+</main></body></html>

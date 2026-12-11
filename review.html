@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rate your session - Skill Trade</title><link rel="stylesheet" href="style.css"></head>
+<body><main><h1>Rate your session</h1>
+<form class="card">Completed session<select id="s"></select>Stars<select id="stars"><option value="">Choose</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>Comment<textarea id="text" maxlength="500"></textarea><button>Submit review</button></form><p id="msg"></p>
+<script src="app.js"></script><script>
+function load(){const open=db.sessions.filter(s=>s.status==='Completed'&&!s.reviewed);$('form').hidden=!open.length;$('#s').innerHTML=open.map(s=>`<option value="${s.id}">${s.skill} with ${s.with}</option>`).join('');return open}
+if(load().some(s=>s.id==param('id')))$('#s').value=param('id');else if($('form').hidden)say('Reviews open after a session is completed.');
+$('form').onsubmit=e=>{e.preventDefault();const s=db.sessions.find(x=>x.id==$('#s').value),stars=+$('#stars').value;if(!stars)return say('Choose a star rating from 1 to 5.');
+(db.reviews[s.with]=db.reviews[s.with]||[]).push({by:db.account?db.account.name:'You',stars,text:$('#text').value.trim(),date:new Date().toISOString().slice(0,10)});s.reviewed=true;save();e.target.reset();load();say('Review published on '+s.with+"'s profile.",1)};
+</script>
+
+</main></body></html>
