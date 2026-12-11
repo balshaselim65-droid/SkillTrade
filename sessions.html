@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My sessions - Skill Trade</title><link rel="stylesheet" href="style.css"></head>
+<body><main>
+<h1>My sessions</h1><p>Manage your skill-trading appointments. This is a browser-only group project demo.</p>
+<p><a class="btn" href="request.html">+ Request a session</a></p>
+<label for="filter">Show sessions</label><select id="filter" class="wide"><option value="All">All sessions</option><option>Pending</option><option>Confirmed</option><option>Completed</option><option>Declined</option></select>
+<p id="msg" role="status" aria-live="polite"></p><div id="list"></div>
+<script src="app.js"></script><script>
+if(param('created'))say('Session request sent! You can track it here.',true);
+const statuses=['Pending','Confirmed','Completed','Declined'];
+function controls(s){
+ const buttons=[];
+ if(s.status==='Pending')buttons.push(`<button data-id="${s.id}" data-action="confirm">Accept (demo)</button>`, `<button class="alt" data-id="${s.id}" data-action="decline">Decline (demo)</button>`);
+ if(s.status==='Confirmed')buttons.push(`<button data-id="${s.id}" data-action="complete">Mark completed (demo)</button>`);
+ if(s.status==='Completed'&&!s.reviewed)buttons.push(`<a class="btn" href="review.html?id=${encodeURIComponent(s.id)}">Leave a review</a>`);
+ if(s.status==='Completed'&&s.reviewed)buttons.push('<small>Reviewed ✓</small>');
+ return buttons.join(' ');
+}
+function render(){
+ const f=$('#filter').value,all=Array.isArray(db.sessions)?db.sessions:[];
+ const shown=all.filter(s=>f==='All'||s.status===f).sort((a,b)=>(b.date+'T'+b.time).localeCompare(a.date+'T'+a.time));
+ $('#list').innerHTML=shown.map(s=>`<article class="card"><h3>${esc(s.skill||'Skill session')} <span class="pill ${statuses.includes(s.status)?s.status:'Pending'}">${esc(s.status)}</span></h3>
+ <p><b>With:</b> ${esc(s.with||'Member')}<br><b>When:</b> ${esc(s.date||'TBC')} at ${esc(s.time||'TBC')}<br><b>Duration:</b> ${Number(s.hours)||1} hour(s)<br><b>Your role:</b> ${s.role==='teach'?'Teaching':'Learning'}</p>
+ <div>${controls(s)}</div></article>`).join('')||'<div class="card">No sessions found. <a href="request.html">Request your first session.</a></div>';
+}
+function change(id,action){
+ const s=db.sessions.find(x=>String(x.id)===String(id));if(!s)return say('Session not found.');
+ const next={confirm:'Confirmed',decline:'Declined',complete:'Completed'}[action];
+ if(!next||!(s.status==='Pending'&&['confirm','decline'].includes(action)||s.status==='Confirmed'&&action==='complete'))return say('This action is not available for that session.');
+ if(action==='complete'&&s.role==='learn'){
+   const cost=Number(s.hours)||1;
+   if(db.balance<cost)return say(`You need ${cost} credits to complete this learning session. Your balance is ${db.balance}.`);
+   db.balance-=cost;
+   db.history.push({date:new Date().toISOString().slice(0,10),partner:s.with,hours:cost,type:'spent'});
+ }else if(action==='complete'&&s.role==='teach'){
+   const earned=Number(s.hours)||1;
+   db.balance+=earned;
+   db.history.push({date:new Date().toISOString().slice(0,10),partner:s.with,hours:earned,type:'earned'});
+ }
+ s.status=next;save();
+ if(action==='complete')say('Session completed. Credit balance updated.',true);
+ else say(`Session ${next.toLowerCase()} (demo).`,true);
+ const credits=document.querySelector('nav .credits');if(credits)credits.textContent=db.balance+' credits';
+ render();
+}
+$('#filter').addEventListener('change',render);
+$('#list').addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(b)change(b.dataset.id,b.dataset.action)});
+render();
+</script></main></body></html>

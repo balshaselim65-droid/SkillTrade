@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Request a session - Skill Trade</title><link rel="stylesheet" href="style.css"></head>
+<body><main>
+<h1>Request a session</h1><p>Choose a member, a skill and a convenient time. Your request will appear in <a href="sessions.html">My sessions</a>.</p>
+<form class="card" id="requestForm">
+<label for="member">Learn from</label><select id="member" required></select>
+<label for="skill">Skill</label><input id="skill" readonly required>
+<label for="date">Preferred date</label><input id="date" type="date" required>
+<label for="time">Preferred time</label><input id="time" type="time" value="18:00" required>
+<label for="hours">Duration (hours)</label><select id="hours"><option value="1">1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option></select>
+<p><small>One credit is used for each hour of a completed session. A request starts as Pending, and no credits are taken just for sending it.</small></p>
+<button type="submit">Send request</button><p id="msg" role="status" aria-live="polite"></p>
+</form>
+<div class="card" id="noMembers" hidden>No available members right now. <a href="browse.html">Browse skills</a> or unblock someone from their profile.</div>
+<script src="app.js"></script><script>
+const available=PEOPLE.filter(p=>!db.blocked.includes(p.name));
+const form=$('#requestForm');
+const today=()=>{const d=new Date(),off=d.getTimezoneOffset();return new Date(d.getTime()-off*60000).toISOString().slice(0,10)};
+$('#date').min=today();
+$('#date').value=today();
+$('#member').innerHTML=available.map(p=>`<option value="${esc(p.name)}">${esc(p.name)} — ${esc(p.teaches)}</option>`).join('');
+if(!available.length){form.hidden=true;$('#noMembers').hidden=false}
+function selectedMember(){return available.find(p=>p.name===$('#member').value)}
+function updateSkill(){const p=selectedMember();$('#skill').value=p?p.teaches:''}
+$('#member').addEventListener('change',updateSkill);
+const selected=available.find(p=>p.name===param('name'));
+if(selected)$('#member').value=selected.name;
+updateSkill();
+form.addEventListener('submit',e=>{
+  e.preventDefault();const p=selectedMember();
+  const date=$('#date').value,time=$('#time').value,hours=Number($('#hours').value);
+  if(!p||!date||!time||!Number.isInteger(hours)||hours<1||hours>3)return say('Complete all fields before sending your request.');
+  if(`${date}T${time}`<=`${today()}T${new Date().toTimeString().slice(0,5)}`)return say('Please choose a future date and time.');
+  if(db.blocked.includes(p.name))return say('You cannot request a session with a blocked member.');
+  const duplicate=db.sessions.some(s=>s.with===p.name&&s.date===date&&s.time===time&&s.status!=='Declined');
+  if(duplicate)return say('You already have a session with this member at that time.');
+  db.sessions.push({id:Date.now(),with:p.name,skill:p.teaches,date,time,hours,role:'learn',status:'Pending'});
+  save();location.href='sessions.html?created=1';
+});
+</script></main></body></html>
